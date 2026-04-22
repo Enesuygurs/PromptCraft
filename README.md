@@ -13,6 +13,7 @@ Turn your raw ideas into professional, powerful AI prompts. PromptCraft is a cli
 - **Responsive Design** — Works seamlessly on desktop and mobile
 
 ### 🖼️ Screenshots
+<img width="1914" height="1302" alt="ss" src="https://github.com/user-attachments/assets/ae37afde-dc9b-4f8e-8505-1bce4962d4a1" />
 
 ### 💻 Installation
 

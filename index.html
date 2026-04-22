@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Ham fikirlerinizi yapay zekaya aktarın, profesyonel ve güçlü promptlar üretilsin. Gemini destekli prompt mühendisliği aracı.">
+  <title>PromptCraft — Profesyonel Prompt Asistanı</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>✦</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@300;400;500&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="wrapper">
+
+  <!-- Header -->
+  <header>
+    <div class="header-badge">Prompt Mühendisi</div>
+    <h1>Prompt<em>Craft</em></h1>
+    <p class="subtitle">Ham fikirlerinizi yapay zekaya aktarın, size profesyonel ve güçlü promptlar üretilsin.</p>
+  </header>
+
+  <!-- API Key -->
+  <div class="api-section">
+    <label class="api-label">Gemini API Anahtarı</label>
+    <div class="api-row">
+      <div class="api-input-wrap">
+        <input type="password" id="apiKey" placeholder="AIza..." autocomplete="off">
+      </div>
+      <button class="btn-save" onclick="saveApiKey()">Kaydet</button>
+    </div>
+    <div class="api-status missing" id="apiStatus">
+      <span>— API anahtarı girilmedi</span>
+    </div>
+  </div>
+
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-label">Prompt Oluştur</div>
+    <div class="divider-line"></div>
+  </div>
+
+  <!-- Prompt Input -->
+  <div class="input-section">
+    <div class="input-label">
+      <span>Ne yapmak istiyorsunuz?</span>
+      <span class="char-count" id="charCount">0 karakter</span>
+    </div>
+    <div class="input-wrap">
+      <textarea
+        id="userInput"
+        placeholder="Örnek: HTML CSS ile güzel tasarımlı bir site sayfası yapmak istiyorum, modern görünsün..."
+        oninput="updateCharCount(this)"
+        maxlength="2000"
+      ></textarea>
+    </div>
+  </div>
+
+  <!-- Category -->
+  <div class="category-section">
+    <span class="cat-label">Kategori (isteğe bağlı)</span>
+    <div class="cat-grid" id="catGrid">
+      <button class="cat-btn active" data-cat="auto" onclick="selectCat(this)">🤖 Otomatik Seç</button>
+      <button class="cat-btn" data-cat="web" onclick="selectCat(this)">💻 Web/Kod</button>
+      <button class="cat-btn" data-cat="image" onclick="selectCat(this)">🎨 Görsel/Tasarım</button>
+      <button class="cat-btn" data-cat="writing" onclick="selectCat(this)">✍️ Metin/İçerik</button>
+      <button class="cat-btn" data-cat="data" onclick="selectCat(this)">📊 Veri/Analiz</button>
+      <button class="cat-btn" data-cat="business" onclick="selectCat(this)">💼 İş/Strateji</button>
+      <button class="cat-btn" data-cat="education" onclick="selectCat(this)">📚 Eğitim/Öğretim</button>
+      <button class="cat-btn" data-cat="chat" onclick="selectCat(this)">💬 Sohbet/Rol</button>
+      <button class="cat-btn" data-cat="video" onclick="selectCat(this)">🎬 Video/Medya</button>
+      <button class="cat-btn" data-cat="seo" onclick="selectCat(this)">🔍 SEO/Pazarlama</button>
+    </div>
+  </div>
+
+  <!-- Mode Toggle -->
+  <div class="mode-section">
+    <span class="cat-label">Prompt Uzunluğu</span>
+    <div class="mode-toggle">
+      <button class="mode-btn" data-mode="short" onclick="selectMode(this)">Kısa</button>
+      <button class="mode-btn active" data-mode="medium" onclick="selectMode(this)">Standart</button>
+      <button class="mode-btn" data-mode="long" onclick="selectMode(this)">Uzun</button>
+    </div>
+    <div class="mode-hint" id="modeHint">Dengeli ve kapsamlı bir prompt üretir.</div>
+  </div>
+
+  <!-- Improve Mode Toggle -->
+  <div class="improve-section">
+    <span class="cat-label">Prompt Geliştirme</span>
+    <div class="improve-row" onclick="toggleImprove()">
+      <div class="improve-toggle" id="improveToggle"></div>
+      <span class="improve-label" id="improveLabel">Soruyla Geliştir</span>
+      <span class="improve-badge">YENİ</span>
+    </div>
+    <div class="improve-desc" id="improveDesc">Devre dışı — prompt direkt oluşturulur.</div>
+  </div>
+
+  <!-- Submit -->
+  <div class="submit-dual">
+    <button class="btn-submit" id="submitBtn" onclick="handleSubmit()">
+      <div class="btn-inner">
+        <div class="spinner"></div>
+        <span class="btn-text">Prompt Oluştur →</span>
+      </div>
+    </button>
+    <button class="btn-ask" id="askBtn" onclick="askQuestions()">
+      <div class="spinner" style="width:16px;height:16px;border-width:2px;border-color:rgba(255,255,255,0.2);border-top-color:currentColor;display:none" id="askSpinner"></div>
+      <span id="askBtnText">✦ Soruları Sor</span>
+    </button>
+  </div>
+
+  <!-- Error -->
+  <div class="error-box" id="errorBox"></div>
+
+  <!-- Questions -->
+  <div class="questions-section" id="questionsSection">
+    <div class="questions-header">
+      <div class="questions-title"><span class="qdot"></span> Birkaç Soru</div>
+      <div class="questions-subtitle">Aşağıdaki soruları yanıtlayın — ne kadar detaylı olursa prompt o kadar güçlü olur. Boş bırakabilirsiniz.</div>
+    </div>
+    <div id="questionsList"></div>
+    <button class="btn-generate-final" id="generateFinalBtn" onclick="generateFromAnswers()">
+      <div class="btn-inner">
+        <div class="spinner" style="width:16px;height:16px;border-width:2px;border-color:rgba(201,169,110,0.2);border-top-color:var(--gold)" id="finalSpinner"></div>
+        <span id="generateFinalText">✦ Gelişmiş Prompt Oluştur</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- Result -->
+  <div class="result-section" id="resultSection">
+    <div class="result-header">
+      <div class="result-title">
+        <span class="dot"></span>
+        Profesyonel Prompt
+      </div>
+      <button class="btn-copy" id="copyBtn" onclick="copyResult()">
+        <span>⎘</span> Kopyala
+      </button>
+    </div>
+    <div class="result-box">
+      <div class="result-content" id="resultContent"></div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer>
+    <span class="footer-text">PromptCraft v1.0</span>
+    <span class="footer-model">gemini-2.5-flash</span>
+  </footer>
+
+</div>
+
+<!-- Scripts (order matters: prompts → api → app) -->
+<script src="js/prompts.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+
+</body>
+</html>
